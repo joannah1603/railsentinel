@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRail Sentinel - Vendor Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: #1a2a44;
+            color: #fff;
+            position: fixed;
+            padding-top: 20px;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .sidebar h2 {
+            padding: 10px 20px;
+            margin: 0;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            background-color: #15223a;
+        }
+        .sidebar h2 i {
+            margin-right: 10px;
+            color: #fff;
+        }
+        .sidebar .nav-links {
+            flex-grow: 1;
+        }
+        .sidebar a {
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            font-size: 1em;
+            transition: background-color 0.3s;
+            position: relative;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #2e4057;
+        }
+        .sidebar a i {
+            margin-right: 15px;
+            color: #fff;
+            background-color: #2e4057;
+            padding: 5px;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+        }
+        .sidebar .bottom-links a {
+            border-top: 1px solid #2e4057;
+            margin-top: 10px;
+        }
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: margin-left 0.3s;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 15px 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+        .header .sync {
+            color: #2196F3;
+            cursor: pointer;
+            transition: color 0.3s;
+            font-size: 1.2em;
+        }
+        .header .sync:hover {
+            color: #1976D2;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid #1a2a44;
+            position: relative;
+        }
+        .card h3 {
+            color: #1a2a44;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .card p {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #f9fbfd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card i {
+            font-size: 1.8em;
+            color: #1a2a44;
+            margin-bottom: 10px;
+        }
+        .stat-card span {
+            display: block;
+            color: #333;
+            font-weight: 500;
+        }
+        .vendor-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #f9fbfd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .vendor-table th, .vendor-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e7f0;
+        }
+        .vendor-table th {
+            background: #1a2a44;
+            color: #fff;
+            font-weight: 600;
+        }
+        .vendor-table td[contenteditable="true"] {
+            cursor: text;
+        }
+        .vendor-table td[contenteditable="true"]:focus {
+            background-color: #e0e7f0;
+            outline: none;
+        }
+        .condition-good { color: #28a745; }
+        .condition-fair { color: #ffc107; }
+        .condition-poor { color: #dc3545; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 450px;
+            height: 100%;
+            background-color: #1a2a44;
+            color: #fff;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+            padding: 25px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .modal.active {
+            display: block;
+        }
+        .modal .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #fff;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        .modal h4 {
+            color: #fff;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #2e4057;
+            padding-bottom: 10px;
+        }
+        .modal .form-group {
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 10px;
+            align-items: center;
+        }
+        .modal label {
+            font-weight: 500;
+            color: #ccc;
+            font-size: 1.1em;
+        }
+        .modal input, .modal select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #2e4057;
+            border-radius: 4px;
+            background-color: #2e4057;
+            color: #fff;
+            font-size: 1.1em;
+            box-sizing: border-box;
+        }
+        .modal input[type="date"] {
+            color: #fff;
+        }
+        .modal input::placeholder, .modal select::placeholder {
+            color: #ccc;
+            font-size: 1.1em;
+        }
+        .modal .component-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #2e4057;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .modal .component-table th, .modal .component-table td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #3c4d6b;
+            font-size: 1.1em;
+        }
+        .modal .component-table th {
+            background: #1a2a44;
+            color: #fff;
+            font-weight: 600;
+        }
+        .history-modal {
+            width: 600px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .btn-primary {
+            background: #2e4057;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 1.1em;
+            width: fit-content;
+            margin-top: 10px;
+        }
+        .btn-primary:hover {
+            background: #3c4d6b;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .sync.spin {
+            animation: spin 1s linear;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            .content {
+                margin-left: 60px;
+            }
+            .sidebar a span {
+                display: none;
+            }
+            .card h3 {
+                font-size: 1.2em;
+            }
+            .card p {
+                font-size: 0.85em;
+            }
+            .vendor-table th, .vendor-table td {
+                font-size: 0.9em;
+                padding: 8px;
+            }
+            .modal {
+                width: 100%;
+            }
+            .modal .form-group {
+                grid-template-columns: 1fr;
+            }
+            .history-modal {
+                width: 100%;
+                left: 0;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div>
+            <h2><i class="fas fa-train"></i> QRail Sentinel</h2>
+            <div class="nav-links">
+                <a href="index.html"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="inspections.html"><i class="fas fa-clipboard-check"></i><span>Inspections</span></a>
+                <a href="anomaly_detection.html"><i class="fas fa-exclamation-triangle"></i><span>Anomaly Detection</span></a>
+                <a href="track_analysis.html"><i class="fas fa-road"></i><span>Track Analysis</span></a>
+                <a href="vendor_management.html" class="active"><i class="fas fa-users"></i><span>Vendor Management</span></a>
+            </div>
+        </div>
+        <div class="bottom-links">
+            <a href="settings.html"><i class="fas fa-cog"></i><span>Settings</span></a>
+            <a><i class="fas fa-user"></i><span>N. Sharma</span></a>
+        </div>
+    </div>
+    <div class="content">
+        <div class="header">
+            <span id="syncStatus">Last synced: <script>document.write(new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }));</script></span>
+            <span class="sync" id="syncButton" onclick="syncNow()">🔄</span>
+        </div>
+        <div class="card">
+            <h3>Vendor Performance Insights</h3>
+            <p>Overview of vendor performance metrics</p>
+            <div class="stats-grid">
+                <div class="stat-card"><i class="fas fa-users"></i><span>Active Vendors: 4</span></div>
+                <div class="stat-card"><i class="fas fa-cubes"></i><span>Total Components: 80,000</span></div>
+                <div class="stat-card"><i class="fas fa-exclamation-triangle"></i><span>Avg. Failure Rate: 1.2%</span></div>
+                <div class="stat-card"><i class="fas fa-calendar"></i><span>Last Supply: 7/1/2024</span></div>
+            </div>
+        </div>
+        <div class="card" id="vendorAccountabilityCard">
+            <h3>Vendor Accountability</h3>
+            <p>Tracking performance of component suppliers.</p>
+            <table class="vendor-table" id="vendorTable">
+                <tr><th>Vendor</th><th>Total Components</th><th>Failure Rate</th><th>Last Supplied</th><th>Location</th></tr>
+            </table>
+            <div style="margin-top: 15px;">
+                <button class="btn-primary" id="openVendorModal">Manage Vendors</button>
+                <button class="btn-primary" id="viewSuppliedComponentsBtn" style="margin-left: 10px;">View Supplied Components</button>
+                <button class="btn-primary" id="deleteLogBtn" style="margin-left: 10px;">Delete a Log</button>
+                <button class="btn-primary" id="addVendorBtn" style="margin-left: 10px;">Add Vendor</button>
+            </div>
+            <div style="margin-top: 15px;">
+                <h4>Current Failure Rate Status</h4>
+                <p>Average Failure Rate: <span id="avgFailureRate">1.2%</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="vendorModal">
+        <span class="close-btn" id="closeVendorModal">&times;</span>
+        <h4>Vendor Details</h4>
+        <div class="form-group">
+            <label for="vendorSelect">Vendor</label>
+            <select id="vendorSelect" required onchange="updateLocationOptions()">
+                <option value="">Select Vendor</option>
+            </select>
+            <button class="btn-primary" id="addNewVendorBtn" style="margin-top: 5px;">Add New Vendor</button>
+        </div>
+        <div class="form-group" id="vendorNameGroup" style="display: none;">
+            <label for="newVendorName">Vendor Name</label>
+            <input type="text" id="newVendorName" placeholder="Enter vendor name" required>
+        </div>
+        <div class="form-group">
+            <label for="locationSelect">Location</label>
+            <select id="locationSelect" required>
+                <option value="">Select Location</option>
+            </select>
+            <button class="btn-primary" id="addLocationBtn" style="margin-top: 5px;">Add New Location</button>
+            <input type="text" id="newLocationInput" placeholder="Enter new location" style="display: none; margin-top: 5px;" required>
+            <button class="btn-primary" id="saveLocationBtn" style="display: none; margin-top: 5px;">Save Location</button>
+            <button class="btn-primary" id="removeLocationBtn" style="display: none; margin-top: 5px;">Remove Location</button>
+        </div>
+        <div class="form-group">
+            <label for="vendorStatus">Status</label>
+            <select id="vendorStatus" required>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+        <button class="btn-primary" id="openComponentModal">Add Components</button>
+        <div id="componentTableContainer">
+            <table class="component-table" id="componentTable">
+                <tr><th>Type</th><th>Quantity</th><th>Manufacture Date</th><th>Expiry Date</th><th>Supply Date</th></tr>
+            </table>
+        </div>
+        <button class="btn-primary" id="saveVendorBtn">Save Vendor</button>
+    </div>
+    <div class="modal" id="componentModal">
+        <span class="close-btn" id="closeComponentModal">&times;</span>
+        <h4>Add Component</h4>
+        <div class="form-group">
+            <label for="componentType">Component Type</label>
+            <select id="componentType" required>
+                <option value="">Select Component Type</option>
+                <option value="clip">Clip</option>
+                <option value="pad">Pad</option>
+                <option value="liner">Liner</option>
+                <option value="sleeper">Sleeper</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="componentQuantity">Quantity</label>
+            <input type="number" id="componentQuantity" placeholder="Quantity" required>
+        </div>
+        <div class="form-group">
+            <label for="manufactureDate">Manufacturing Date</label>
+            <input type="date" id="manufactureDate" required>
+        </div>
+        <div class="form-group">
+            <label for="expiryDate">Expiry Date</label>
+            <input type="date" id="expiryDate" required>
+        </div>
+        <div class="form-group">
+            <label for="supplyDate">Supply Date</label>
+            <input type="date" id="supplyDate" required>
+        </div>
+        <button class="btn-primary" id="addComponent">Add Component</button>
+    </div>
+    <div class="modal" id="deleteLogModal" style="width: 400px; left: 50%; transform: translateX(-50%);">
+        <span class="close-btn" id="closeDeleteLogModal">&times;</span>
+        <h4>Delete Vendor Log</h4>
+        <p>Select a vendor to delete:</p>
+        <select id="deleteVendorSelect" style="width: 100%; padding: 10px; margin-bottom: 20px; font-size: 1.1em;">
+            <option value="">Select Vendor</option>
+        </select>
+        <button class="btn-primary" id="confirmDeleteBtn">Confirm Delete</button>
+    </div>
+    <div class="modal" id="addVendorModal" style="width: 400px; left: 50%; transform: translateX(-50%);">
+        <span class="close-btn" id="closeAddVendorModal">&times;</span>
+        <h4>Add New Vendor</h4>
+        <div class="form-group">
+            <label for="newVendorNameInput">Vendor Name</label>
+            <input type="text" id="newVendorNameInput" placeholder="Enter vendor name" required>
+        </div>
+        <button class="btn-primary" id="saveNewVendorBtn">Save Vendor</button>
+    </div>
+    <div class="modal history-modal" id="historyModal">
+        <span class="close-btn" id="closeHistoryModal">&times;</span>
+        <h4>Vendor Purchase History</h4>
+        <div class="form-group">
+            <label for="historyVendorSelect">Select Vendor</label>
+            <select id="historyVendorSelect" required onchange="showVendorHistory(this.value)">
+                <option value="">Select Vendor</option>
+            </select>
+        </div>
+        <table class="component-table" id="historyTable">
+            <tr><th>Type</th><th>Quantity</th><th>Manufacture Date</th><th>Expiry Date</th><th>Supply Date</th></tr>
+        </table>
+    </div>
+    <script>
+        function syncNow() {
+            const syncButton = document.getElementById('syncButton');
+            if (syncButton) syncButton.classList.add('spin');
+            setTimeout(() => {
+                saveTableEdits();
+                const now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const syncStatus = document.getElementById('syncStatus');
+                if (syncStatus) syncStatus.innerText = `Last synced: ${now}`;
+                if (syncButton) syncButton.classList.remove('spin');
+                updateVendorTable();
+                updateFailureRate();
+                updateVendorSelect();
+                populateDeleteVendorSelect();
+                populateHistoryVendorSelect();
+            }, 1000);
+        }
+        window.onload = syncNow;
+
+        document.getElementById('openVendorModal').addEventListener('click', () => {
+            const vendorModal = document.getElementById('vendorModal');
+            if (vendorModal) vendorModal.classList.add('active');
+            updateVendorSelect();
+            const vendorNameGroup = document.getElementById('vendorNameGroup');
+            if (vendorNameGroup) vendorNameGroup.style.display = 'none';
+            const addNewVendorBtn = document.getElementById('addNewVendorBtn');
+            if (addNewVendorBtn) addNewVendorBtn.style.display = 'inline-block';
+        });
+        document.getElementById('closeVendorModal').addEventListener('click', () => {
+            const vendorModal = document.getElementById('vendorModal');
+            const componentModal = document.getElementById('componentModal');
+            const deleteLogModal = document.getElementById('deleteLogModal');
+            const addVendorModal = document.getElementById('addVendorModal');
+            const historyModal = document.getElementById('historyModal');
+            if (vendorModal) vendorModal.classList.remove('active');
+            if (componentModal) componentModal.classList.remove('active');
+            if (deleteLogModal) deleteLogModal.classList.remove('active');
+            if (addVendorModal) addVendorModal.classList.remove('active');
+            if (historyModal) historyModal.classList.remove('active');
+        });
+
+        document.getElementById('openComponentModal').addEventListener('click', () => {
+            const componentModal = document.getElementById('componentModal');
+            if (componentModal) componentModal.classList.add('active');
+        });
+        document.getElementById('closeComponentModal').addEventListener('click', () => {
+            const componentModal = document.getElementById('componentModal');
+            if (componentModal) componentModal.classList.remove('active');
+        });
+
+        let components = [];
+        document.getElementById('addComponent').addEventListener('click', () => {
+            const componentType = document.getElementById('componentType');
+            const componentQuantity = document.getElementById('componentQuantity');
+            const manufactureDate = document.getElementById('manufactureDate');
+            const expiryDate = document.getElementById('expiryDate');
+            const supplyDate = document.getElementById('supplyDate');
+            if (componentType && componentQuantity && manufactureDate && expiryDate && supplyDate) {
+                const component = {
+                    type: componentType.value,
+                    quantity: parseInt(componentQuantity.value),
+                    manufactureDate: manufactureDate.value,
+                    expiryDate: expiryDate.value,
+                    supplyDate: supplyDate.value
+                };
+                if (component.type && component.quantity && component.manufactureDate && component.expiryDate && component.supplyDate) {
+                    components.push(component);
+                    updateComponentTable();
+                    const componentModal = document.getElementById('componentModal');
+                    if (componentModal) componentModal.classList.remove('active');
+                    if (componentType) componentType.value = '';
+                    if (componentQuantity) componentQuantity.value = '';
+                    if (manufactureDate) manufactureDate.value = '';
+                    if (expiryDate) expiryDate.value = '';
+                    if (supplyDate) supplyDate.value = '';
+                }
+            }
+        });
+
+        function updateComponentTable() {
+            const table = document.getElementById('componentTable');
+            if (table) {
+                let rows = table.getElementsByTagName('tr');
+                for (let i = 1; i < rows.length; i++) {
+                    table.deleteRow(1);
+                }
+                components.forEach(comp => {
+                    let row = table.insertRow();
+                    row.insertCell(0).textContent = comp.type;
+                    row.insertCell(1).textContent = comp.quantity;
+                    row.insertCell(2).textContent = comp.manufactureDate;
+                    row.insertCell(3).textContent = comp.expiryDate;
+                    row.insertCell(4).textContent = comp.supplyDate;
+                });
+            }
+        }
+
+        function updateLocationOptions() {
+            const vendorName = document.getElementById('vendorSelect')?.value || '';
+            let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+            let vendor = vendors.find(v => v.vendor === vendorName);
+            const locationSelect = document.getElementById('locationSelect');
+            const addLocationBtn = document.getElementById('addLocationBtn');
+            const newLocationInput = document.getElementById('newLocationInput');
+            const saveLocationBtn = document.getElementById('saveLocationBtn');
+            const removeLocationBtn = document.getElementById('removeLocationBtn');
+            if (locationSelect) locationSelect.innerHTML = '<option value="">Select Location</option>';
+            if (vendor && vendor.addresses && locationSelect) {
+                vendor.addresses.forEach(address => {
+                    const option = document.createElement('option');
+                    option.value = address;
+                    option.textContent = address;
+                    locationSelect.appendChild(option);
+                });
+            }
+            if (addLocationBtn) addLocationBtn.style.display = vendorName ? 'inline-block' : 'none';
+            if (removeLocationBtn) removeLocationBtn.style.display = (vendorName && locationSelect?.value) ? 'inline-block' : 'none';
+            if (newLocationInput) newLocationInput.style.display = 'none';
+            if (saveLocationBtn) saveLocationBtn.style.display = 'none';
+        }
+
+        document.getElementById('addLocationBtn')?.addEventListener('click', () => {
+            const newLocationInput = document.getElementById('newLocationInput');
+            const saveLocationBtn = document.getElementById('saveLocationBtn');
+            if (newLocationInput) newLocationInput.style.display = 'block';
+            if (saveLocationBtn) saveLocationBtn.style.display = 'inline-block';
+        });
+
+        document.getElementById('saveLocationBtn')?.addEventListener('click', () => {
+            const vendorName = document.getElementById('vendorSelect')?.value || '';
+            const newLocationInput = document.getElementById('newLocationInput');
+            const newLocation = newLocationInput?.value.trim() || '';
+            if (vendorName && newLocation) {
+                let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+                let vendor = vendors.find(v => v.vendor === vendorName);
+                if (!vendor) {
+                    vendor = { vendor: vendorName, addresses: [], totalComponents: 0, components: [], supplyDate: '', failureRate: 0, status: 'active' };
+                    vendors.push(vendor);
+                }
+                if (!vendor.addresses.includes(newLocation)) {
+                    vendor.addresses.push(newLocation);
+                }
+                localStorage.setItem('vendors', JSON.stringify(vendors));
+                updateLocationOptions();
+                if (newLocationInput) newLocationInput.value = '';
+                if (newLocationInput) newLocationInput.style.display = 'none';
+                if (saveLocationBtn) saveLocationBtn.style.display = 'none';
+                saveVendorData();
+            }
+        });
+
+        document.getElementById('removeLocationBtn')?.addEventListener('click', () => {
+            const vendorName = document.getElementById('vendorSelect')?.value || '';
+            const locationSelect = document.getElementById('locationSelect');
+            const selectedLocation = locationSelect?.value || '';
+            if (vendorName && selectedLocation) {
+                let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+                let vendor = vendors.find(v => v.vendor === vendorName);
+                if (vendor) {
+                    vendor.addresses = vendor.addresses.filter(addr => addr !== selectedLocation);
+                    localStorage.setItem('vendors', JSON.stringify(vendors));
+                    updateLocationOptions();
+                    saveVendorData();
+                }
+            }
+        });
+
+        document.getElementById('addNewVendorBtn')?.addEventListener('click', () => {
+            const vendorSelect = document.getElementById('vendorSelect');
+            const vendorNameGroup = document.getElementById('vendorNameGroup');
+            const addNewVendorBtn = document.getElementById('addNewVendorBtn');
+            if (vendorSelect) vendorSelect.value = '';
+            if (vendorNameGroup) vendorNameGroup.style.display = 'block';
+            if (addNewVendorBtn) addNewVendorBtn.style.display = 'none';
+            updateLocationOptions();
+        });
+
+        document.getElementById('saveVendorBtn')?.addEventListener('click', () => {
+            let vendorName = document.getElementById('vendorSelect')?.value || '';
+            const location = document.getElementById('locationSelect')?.value || '';
+            const status = document.getElementById('vendorStatus')?.value || '';
+            const vendorNameGroup = document.getElementById('vendorNameGroup');
+            const newVendorNameInput = document.getElementById('newVendorName');
+            if (!location || !status) return;
+
+            if (!vendorName && vendorNameGroup?.style.display === 'block' && newVendorNameInput) {
+                vendorName = newVendorNameInput.value.trim();
+                if (!vendorName) return;
+            }
+
+            const vendorData = {
+                vendor: vendorName,
+                addresses: [location],
+                status: status,
+                totalComponents: components.reduce((sum, comp) => sum + comp.quantity, 0),
+                components: components,
+                supplyDate: components.length ? components[components.length - 1].supplyDate : '',
+                failureRate: 0
+            };
+            let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+            vendors = vendors.filter(v => v.vendor !== vendorName);
+            vendors.push(vendorData);
+            localStorage.setItem('vendors', JSON.stringify(vendors));
+
+            updateVendorTable();
+            updateFailureRate();
+            updateVendorSelect();
+            populateDeleteVendorSelect();
+            components = [];
+            updateComponentTable();
+            const vendorModal = document.getElementById('vendorModal');
+            if (vendorModal) vendorModal.classList.remove('active');
+            if (vendorNameGroup) vendorNameGroup.style.display = 'none';
+            if (newVendorNameInput) newVendorNameInput.value = '';
+        });
+
+        function updateVendorTable() {
+            const table = document.getElementById('vendorTable');
+            if (table) {
+                let rows = table.getElementsByTagName('tr');
+                for (let i = rows.length - 1; i > 0; i--) {
+                    table.deleteRow(i);
+                }
+                let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+                vendors.forEach(vendor => {
+                    let row = table.insertRow();
+                    row.insertCell(0).appendChild(document.createElement('span')).textContent = vendor.vendor;
+                    row.cells[0].firstChild.contentEditable = "true";
+                    row.insertCell(1).appendChild(document.createElement('span')).textContent = vendor.totalComponents || '0';
+                    row.cells[1].firstChild.contentEditable = "true";
+                    row.insertCell(2).appendChild(document.createElement('span')).innerHTML = `<span class="${vendor.failureRate > 1 ? 'condition-poor' : 'condition-good'}">${vendor.failureRate.toFixed(1)}%</span>`;
+                    row.cells[2].firstChild.contentEditable = "true";
+                    row.insertCell(3).appendChild(document.createElement('span')).textContent = vendor.supplyDate || 'N/A';
+                    row.cells[3].firstChild.contentEditable = "true";
+                    row.insertCell(4).appendChild(document.createElement('span')).textContent = vendor.addresses[0] || 'N/A';
+                    row.cells[4].firstChild.contentEditable = "true";
+                });
+
+                let totalComponents = vendors.reduce((sum, v) => sum + (v.totalComponents || 0), 0);
+                let totalInspections = JSON.parse(localStorage.getItem('inspections') || '[]').length;
+                if (window.parent && window.parent.document) {
+                    const dashboardTotalComponents = window.parent.document.getElementById('dashboardTotalComponents');
+                    const dashboardTotalInspections = window.parent.document.getElementById('dashboardTotalInspections');
+                    if (dashboardTotalComponents) dashboardTotalComponents.textContent = totalComponents;
+                    if (dashboardTotalInspections) dashboardTotalInspections.textContent = totalInspections;
+                }
+
+                const editableCells = table.querySelectorAll('td[contenteditable="true"] span');
+                editableCells.forEach(cell => {
+                    cell.addEventListener('input', function() {
+                        saveTableEdits();
+                    });
+                    cell.addEventListener('blur', function() {
+                        saveTableEdits();
+                    });
+                    cell.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            this.blur();
+                        }
+                    });
+                });
+                populateDeleteVendorSelect();
+            }
+        }
+
+        function saveTableEdits() {
+            const table = document.getElementById('vendorTable');
+            if (table) {
+                let vendors = [];
+                let rows = table.getElementsByTagName('tr');
+                for (let i = 1; i < rows.length; i++) {
+                    let cells = rows[i].getElementsByTagName('td');
+                    let vendor = {
+                        vendor: cells[0].firstChild.textContent.trim(),
+                        totalComponents: parseInt(cells[1].firstChild.textContent.replace(/[^0-9]/g, '') || 0),
+                        failureRate: parseFloat(cells[2].firstChild.textContent.replace('%', '') || 0),
+                        supplyDate: cells[3].firstChild.textContent.trim() || 'N/A',
+                        addresses: [cells[4].firstChild.textContent.trim() || 'N/A'],
+                        components: [],
+                        status: 'active'
+                    };
+                    vendors.push(vendor);
+                    if (vendor.failureRate > 1) {
+                        cells[2].firstChild.className = 'condition-poor';
+                    } else {
+                        cells[2].firstChild.className = 'condition-good';
+                    }
+                }
+                localStorage.setItem('vendors', JSON.stringify(vendors));
+                updateVendorTable();
+                updateFailureRate();
+                updateVendorSelect();
+                populateDeleteVendorSelect();
+                populateHistoryVendorSelect();
+            }
+        }
+
+        function calculateFailureRate(vendorName) {
+            let anomalies = JSON.parse(localStorage.getItem('anomalies') || '[]');
+            let vendorAnomalies = anomalies.filter(a => a.vendor === vendorName);
+            let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+            let vendor = vendors.find(v => v.vendor === vendorName);
+            if (!vendor || vendor.totalComponents === 0) return 0;
+            return (vendorAnomalies.length / vendor.totalComponents) * 100;
+        }
+
+        document.getElementById('deleteLogBtn')?.addEventListener('click', () => {
+            const deleteLogModal = document.getElementById('deleteLogModal');
+            if (deleteLogModal) deleteLogModal.classList.add('active');
+            populateDeleteVendorSelect();
+        });
+
+        document.getElementById('closeDeleteLogModal')?.addEventListener('click', () => {
+            const deleteLogModal = document.getElementById('deleteLogModal');
+            if (deleteLogModal) deleteLogModal.classList.remove('active');
+        });
+
+        document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
+            const vendorToDelete = document.getElementById('deleteVendorSelect')?.value || '';
+            if (vendorToDelete) {
+                const table = document.getElementById('vendorTable');
+                if (table) {
+                    let rows = table.getElementsByTagName('tr');
+                    for (let i = 1; i < rows.length; i++) {
+                        if (rows[i].cells[0].firstChild.textContent.trim() === vendorToDelete) {
+                            table.deleteRow(i);
+                            break;
+                        }
+                    }
+                    saveTableEdits();
+                    const deleteLogModal = document.getElementById('deleteLogModal');
+                    if (deleteLogModal) deleteLogModal.classList.remove('active');
+                }
+            }
+        });
+
+        function populateDeleteVendorSelect() {
+            const deleteVendorSelect = document.getElementById('deleteVendorSelect');
+            if (deleteVendorSelect) {
+                deleteVendorSelect.innerHTML = '<option value="">Select Vendor</option>';
+                const table = document.getElementById('vendorTable');
+                if (table) {
+                    const tableVendors = Array.from(table.rows).slice(1).map(row => row.cells[0].firstChild.textContent.trim());
+                    if (tableVendors.length === 0) {
+                        const deleteLogModal = document.getElementById('deleteLogModal');
+                        if (deleteLogModal) {
+                            deleteLogModal.classList.add('active');
+                            setTimeout(() => alert('No vendors available to delete.'), 0);
+                            deleteLogModal.classList.remove('active');
+                        }
+                    } else {
+                        tableVendors.forEach(vendor => {
+                            const option = document.createElement('option');
+                            option.value = vendor;
+                            option.textContent = vendor;
+                            deleteVendorSelect.appendChild(option);
+                        });
+                    }
+                }
+            }
+        }
+
+        function updateFailureRate() {
+            const avgFailureRateSpan = document.getElementById('avgFailureRate');
+            if (avgFailureRateSpan) {
+                let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+                const avgFailureRate = vendors.reduce((sum, v) => sum + (v.failureRate || 0), 0) / Math.max(vendors.length, 1);
+                avgFailureRateSpan.textContent = `${avgFailureRate.toFixed(1)}%`;
+                if (window.parent && window.parent.document) {
+                    const avgFailureRateElement = window.parent.document.getElementById('dashboardAvgFailureRate');
+                    if (avgFailureRateElement) avgFailureRateElement.textContent = `${avgFailureRate.toFixed(1)}%`;
+                }
+            }
+        }
+
+        function saveVendorData() {
+            const vendorName = document.getElementById('vendorSelect')?.value || '';
+            if (vendorName) {
+                let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+                let vendor = vendors.find(v => v.vendor === vendorName);
+                if (vendor) {
+                    vendor.totalComponents = components.reduce((sum, comp) => sum + comp.quantity, 0);
+                    vendor.components = components;
+                    vendor.supplyDate = components.length ? components[components.length - 1].supplyDate : vendor.supplyDate;
+                    vendor.failureRate = calculateFailureRate(vendorName);
+                    localStorage.setItem('vendors', JSON.stringify(vendors));
+                    updateVendorTable();
+                    updateFailureRate();
+                }
+            }
+        }
+
+        document.getElementById('addVendorBtn')?.addEventListener('click', () => {
+            const addVendorModal = document.getElementById('addVendorModal');
+            if (addVendorModal) addVendorModal.classList.add('active');
+        });
+
+        document.getElementById('closeAddVendorModal')?.addEventListener('click', () => {
+            const addVendorModal = document.getElementById('addVendorModal');
+            if (addVendorModal) addVendorModal.classList.remove('active');
+        });
+
+        document.getElementById('saveNewVendorBtn')?.addEventListener('click', () => {
+            const newVendorNameInput = document.getElementById('newVendorNameInput');
+            const newVendorName = newVendorNameInput?.value.trim() || '';
+            if (newVendorName) {
+                const table = document.getElementById('vendorTable');
+                if (table) {
+                    let row = table.insertRow();
+                    row.insertCell(0).appendChild(document.createElement('span')).textContent = newVendorName;
+                    row.cells[0].firstChild.contentEditable = "true";
+                    row.insertCell(1).appendChild(document.createElement('span')).textContent = '0';
+                    row.cells[1].firstChild.contentEditable = "true";
+                    row.insertCell(2).appendChild(document.createElement('span')).textContent = '0%';
+                    row.cells[2].firstChild.contentEditable = "true";
+                    row.insertCell(3).appendChild(document.createElement('span')).textContent = 'N/A';
+                    row.cells[3].firstChild.contentEditable = "true";
+                    row.insertCell(4).appendChild(document.createElement('span')).textContent = 'N/A';
+                    row.cells[4].firstChild.contentEditable = "true";
+                    saveTableEdits();
+                    if (newVendorNameInput) newVendorNameInput.value = '';
+                    const addVendorModal = document.getElementById('addVendorModal');
+                    if (addVendorModal) addVendorModal.classList.remove('active');
+                }
+            }
+        });
+
+        function updateVendorSelect() {
+            const vendorSelect = document.getElementById('vendorSelect');
+            if (vendorSelect) {
+                const originalValue = vendorSelect.value;
+                vendorSelect.innerHTML = '<option value="">Select Vendor</option>';
+                const table = document.getElementById('vendorTable');
+                if (table) {
+                    let vendors = Array.from(table.rows).slice(1).map(row => row.cells[0].firstChild.textContent.trim());
+                    vendors.forEach(vendor => {
+                        const option = document.createElement('option');
+                        option.value = vendor;
+                        option.textContent = vendor;
+                        vendorSelect.appendChild(option);
+                    });
+                    vendorSelect.value = originalValue || '';
+                }
+                updateLocationOptions();
+            }
+        }
+
+        document.getElementById('viewSuppliedComponentsBtn')?.addEventListener('click', () => {
+            const historyModal = document.getElementById('historyModal');
+            if (historyModal) historyModal.classList.add('active');
+            populateHistoryVendorSelect();
+        });
+
+        document.getElementById('closeHistoryModal')?.addEventListener('click', () => {
+            const historyModal = document.getElementById('historyModal');
+            if (historyModal) historyModal.classList.remove('active');
+        });
+
+        function populateHistoryVendorSelect() {
+            const historyVendorSelect = document.getElementById('historyVendorSelect');
+            if (historyVendorSelect) {
+                historyVendorSelect.innerHTML = '<option value="">Select Vendor</option>';
+                const table = document.getElementById('vendorTable');
+                if (table) {
+                    const tableVendors = Array.from(table.rows).slice(1).map(row => row.cells[0].firstChild.textContent.trim());
+                    tableVendors.forEach(vendor => {
+                        const option = document.createElement('option');
+                        option.value = vendor;
+                        option.textContent = vendor;
+                        historyVendorSelect.appendChild(option);
+                    });
+                }
+            }
+        }
+
+        function showVendorHistory(vendorName) {
+            const historyTable = document.getElementById('historyTable');
+            if (historyTable) {
+                let rows = historyTable.getElementsByTagName('tr');
+                for (let i = 1; i < rows.length; i++) {
+                    historyTable.deleteRow(1);
+                }
+                let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+                let vendor = vendors.find(v => v.vendor === vendorName);
+                if (vendor && vendor.components) {
+                    vendor.components.forEach(comp => {
+                        let row = historyTable.insertRow();
+                        row.insertCell(0).textContent = comp.type;
+                        row.insertCell(1).textContent = comp.quantity;
+                        row.insertCell(2).textContent = comp.manufactureDate;
+                        row.insertCell(3).textContent = comp.expiryDate;
+                        row.insertCell(4).textContent = comp.supplyDate;
+                    });
+                }
+            }
+        }
+
+        window.addEventListener('storage', () => {
+            updateVendorTable();
+            updateFailureRate();
+            updateVendorSelect();
+            populateDeleteVendorSelect();
+            populateHistoryVendorSelect();
+        });
+        updateVendorTable();
+        updateFailureRate();
+    </script>

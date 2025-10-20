@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRail Sentinel - Railway Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: #1a2a44;
+            color: #fff;
+            position: fixed;
+            padding-top: 20px;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .sidebar h2 {
+            padding: 10px 20px;
+            margin: 0;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            background-color: #15223a;
+        }
+        .sidebar h2 i {
+            margin-right: 10px;
+            color: #fff;
+        }
+        .sidebar .nav-links {
+            flex-grow: 1;
+        }
+        .sidebar a {
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            font-size: 1em;
+            transition: background-color 0.3s;
+            position: relative;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #2e4057;
+        }
+        .sidebar a i {
+            margin-right: 15px;
+            color: #fff;
+            background-color: #2e4057;
+            padding: 5px;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+        }
+        .sidebar .bottom-links a {
+            border-top: 1px solid #2e4057;
+            margin-top: 10px;
+        }
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: margin-left 0.3s;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 15px 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+        .header .sync {
+            color: #1a2a44;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .header .sync:hover {
+            color: #2e4057;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid #1a2a44;
+        }
+        .card h3 {
+            color: #1a2a44;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .card p {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #f9fbfd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card i {
+            font-size: 1.8em;
+            color: #1a2a44;
+            margin-bottom: 10px;
+        }
+        .stat-card span {
+            display: block;
+            color: #333;
+            font-weight: 500;
+        }
+        .vendor-table, .inspection-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #f9fbfd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .vendor-table th, .vendor-table td, .inspection-table th, .inspection-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e7f0;
+        }
+        .vendor-table th, .inspection-table th {
+            background: #1a2a44;
+            color: #fff;
+            font-weight: 600;
+        }
+        .condition-good { color: #28a745; }
+        .condition-fair { color: #ffc107; }
+        .condition-poor { color: #dc3545; }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            .content {
+                margin-left: 60px;
+            }
+            .sidebar a span {
+                display: none;
+            }
+            .card h3 {
+                font-size: 1.2em;
+            }
+            .card p {
+                font-size: 0.85em;
+            }
+            .vendor-table th, .vendor-table td {
+                font-size: 0.9em;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div>
+            <h2><i class="fas fa-train"></i> QRail Sentinel</h2>
+        <div class="nav-links">
+            <a href="index.html" class="active"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+            <a href="inspections.html"><i class="fas fa-clipboard-check"></i><span>Inspections</span></a>
+            <a href="anomaly_detection.html"><i class="fas fa-exclamation-triangle"></i><span>Anomaly Detection</span></a>
+            <a href="track_analysis.html"><i class="fas fa-road"></i><span>Track Analysis</span></a>
+            <a href="vendor_management.html"><i class="fas fa-users"></i><span>Vendor Management</span></a>
+        </div>
+        </div>
+        <div class="bottom-links">
+            <a href="settings.html"><i class="fas fa-cog"></i><span>Settings</span></a>
+            <a><i class="fas fa-user"></i><span>N. Sharma</span></a>
+        </div>
+    </div>
+    <div class="content">
+        <div class="header">
+            <span id="syncStatus">Last synced: <script>document.write(new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }));</script></span>
+            <span class="sync" onclick="syncNow()">🔄 Sync Now</span>
+        </div>
+        <div class="card">
+            <h3>Material Performance Insights</h3>
+            <p>Monthly operational availability of components</p>
+            <div class="stats-grid">
+                <div class="stat-card"><i class="fas fa-clipboard-list"></i><span>Total Inspections: <span id="dashboardTotalInspections">1,254</span> (+52 this week)</span></div>
+                <div class="stat-card"><i class="fas fa-bell"></i><span>Anomalies Detected: 87 (+5 critical this month)</span></div>
+                <div class="stat-card"><i class="fas fa-cubes"></i><span>Components Tracked: <span id="dashboardTotalComponents">78,431</span> (Across 4 types)</span></div>
+                <div class="stat-card"><i class="fas fa-users"></i><span>Active Vendors: 4 (Top performer: DuraTrack)</span></div>
+            </div>
+        </div>
+        <div class="card" id="vendorAccountabilityCard">
+            <h3>Vendor Accountability</h3>
+            <p>Tracking performance of component suppliers.</p>
+            <table class="vendor-table" id="vendorTable">
+                <tr><th>Vendor</th><th>Total Components</th><th>Failure Rate</th><th>Last Supplied</th></tr>
+                <tr><td>RailTech Corp</td><td>15,000</td><td style="color: #dc3545;">1.2%</td><td>5/10/2024</td></tr>
+                <tr><td>DuraTrack Solutions</td><td>25,000</td><td style="color: #28a745;">0.8%</td><td>6/20/2024</td></tr>
+                <tr><td>InfraSteel Ltd.</td><td>8,000</td><td style="color: #dc3545;">2.5%</td><td>3/15/2024</td></tr>
+                <tr><td>PolyFittings Inc.</td><td>32,000</td><td style="color: #28a745;">0.5%</td><td>7/1/2024</td></tr>
+            </table>
+        </div>
+        <div class="card">
+            <h3>Recent Inspections</h3>
+            <p>Overview of the latest field reports.</p>
+            <table class="inspection-table">
+                <tr><th>Component</th><th>Inspector</th><th>Date</th><th>Condition</th></tr>
+                <tr><td>CLP-1234 Clip</td><td>R. Sharma</td><td>2024-07-22</td><td class="condition-good">Good</td></tr>
+                <tr><td>PAD-5678 Pad</td><td>S. Patel</td><td>2024-07-21</td><td class="condition-fair">Fair</td></tr>
+                <tr><td>LNR-9101 Liner</td><td>R. Sharma</td><td>2024-07-20</td><td class="condition-good">Good</td></tr>
+                <tr><td>SLP-121 Sleeper</td><td>A. Gupta</td><td>2024-07-19</td><td class="condition-poor">Poor</td></tr>
+                <tr><td>CLP-3141 Clip</td><td>S. Patel</td><td>2024-07-18</td><td class="condition-good">Good</td></tr>
+            </table>
+        </div>
+    </div>
+    <script>
+        function syncNow() {
+            const now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            document.getElementById('syncStatus').innerText = `Last synced: ${now}`;
+        }
+        window.onload = syncNow;
+
+        // Sync with vendor management updates
+        window.addEventListener('storage', () => {
+            let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+            let totalComponents = vendors.reduce((sum, v) => sum + v.totalComponents, 0);
+            let totalInspections = JSON.parse(localStorage.getItem('inspections') || '[]').length;
+            document.getElementById('dashboardTotalComponents').textContent = totalComponents;
+            document.getElementById('dashboardTotalInspections').textContent = totalInspections;
+
+            let vendorTable = document.getElementById('vendorTable');
+            let rows = vendorTable.getElementsByTagName('tr');
+            for (let i = 1; i < rows.length; i++) {
+                vendorTable.deleteRow(1);
+            }
+            vendors.forEach(vendor => {
+                let row = vendorTable.insertRow();
+                row.insertCell(0).textContent = vendor.vendor;
+                row.insertCell(1).textContent = vendor.totalComponents;
+                row.insertCell(2).innerHTML = `<span style="color: ${vendor.failureRate > 1 ? '#dc3545' : '#28a745'}">${vendor.failureRate.toFixed(1)}%</span>`;
+                row.insertCell(3).textContent = vendor.supplyDate;
+            });
+        });
+    </script>
